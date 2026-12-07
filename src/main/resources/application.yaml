@@ -31,3 +31,6 @@ spring:
             version: VERSION_7
         format_sql: true
 
+jwt:
+  secret: ${JWT_SECRET}
+  expirationTime: 2h

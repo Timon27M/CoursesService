@@ -1,6 +1,7 @@
 package com.example.CoursesService.entities;
 
 import com.example.CoursesService.enums.UserRole;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import lombok.*;
@@ -32,6 +33,11 @@ public class User {
     @Column(name = "email", nullable = false, unique = true, length = 100)
     @NonNull
     private String email;
+
+    @JsonIgnore
+    @Column(name = "password_hash", nullable = false)
+    @NonNull
+    private String passwordHash;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "user_role", nullable = false)
