@@ -1,9 +1,11 @@
 package com.example.CoursesService.entities;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -12,18 +14,23 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "quiz")
+@NoArgsConstructor
+@RequiredArgsConstructor
 public class Quiz {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "id", nullable = false)
+    @Column(name = "id", nullable = false, updatable = false)
+    @Setter(AccessLevel.NONE)
     private UUID id;
 
-    // Один модуль — один тест
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "module_id", unique = true)
+    @JoinColumn(name = "module_id", unique = true, nullable = false, updatable = false)
+    @Setter(AccessLevel.NONE)
+    @NonNull
     private Module module;
 
     @Column(name = "title", nullable = false)
+    @NonNull
     private String title;
 
     @Column(name = "time_limit")
@@ -34,4 +41,13 @@ public class Quiz {
 
     @OneToMany(mappedBy = "quiz", fetch = FetchType.LAZY)
     private List<QuizSubmission> quizSubmissions = new ArrayList<>();
+
+    @CreationTimestamp
+    @Column(name = "created_at", nullable = false, updatable = false)
+    @Setter(AccessLevel.NONE)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at", nullable = false)
+    private LocalDateTime updatedAt;
 }
