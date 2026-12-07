@@ -26,6 +26,8 @@ spring:
     show-sql: true
     properties:
       hibernate:
+        id:
+          uuid:
+            version: VERSION_7
         format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
 
