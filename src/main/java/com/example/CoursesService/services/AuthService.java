@@ -26,7 +26,7 @@ public class AuthService {
     public String login(AuthorizationRequestDto requestDto) {
         userService.ensureEmailTaken(requestDto.email());
 
-        User user = userService.getUser(requestDto.email());
+        User user = userService.getUserByEmail(requestDto.email());
 
         if (!passwordEncoder.matches(requestDto.password(), user.getPasswordHash())) {
             throw new IllegalArgumentException("Неверный пароль");

@@ -6,7 +6,10 @@ import com.example.CoursesService.exceptions.UserNotFoundException;
 import com.example.CoursesService.repositoreis.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -21,8 +24,13 @@ public class UserService {
         }
     }
 
-    public User getUser(String email) {
+    public User getUserByEmail(String email) {
         return userRepository.findByEmail(email).orElseThrow(() -> new UserNotFoundException(email));
+    }
+
+    public User getCurrentUserById() {
+        UUID userId = UUID.fromString(SecurityContextHolder.getContext().getAuthentication().getName());
+        return userRepository.findByUserId(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
     }
 
     public void ensureEmailNotTaken(String email) {
