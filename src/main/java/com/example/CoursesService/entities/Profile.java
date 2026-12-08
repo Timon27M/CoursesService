@@ -28,12 +28,13 @@ public class Profile {
     @NonNull
     private User user;
 
-    @Lob
-    @Column(name = "bio")
+    @Column(name = "bio", nullable = false, columnDefinition = "TEXT")
+    @NonNull
     private String bio;
 
     @URL
-    @Column(name = "avatar_url")
+    @Column(name = "avatar_url", nullable = false)
+    @NonNull
     private String avatarUrl;
 
     @CreationTimestamp
