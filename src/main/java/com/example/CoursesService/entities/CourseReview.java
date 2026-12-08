@@ -11,7 +11,8 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name = "course_review")
+@Table(name = "course_review",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"course_id", "student_id"}))
 @NoArgsConstructor
 @RequiredArgsConstructor
 public class CourseReview {

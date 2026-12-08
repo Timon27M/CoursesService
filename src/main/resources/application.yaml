@@ -34,3 +34,21 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
   expirationTime: 2h
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+    tagsSorter: alpha
+  packages-to-scan: com.example.CoursesService.controllers
+
+app:
+  init-data:
+    enabled: true
+    teacher-email: teacher@example.com
+    teacher-password: teacher123
+    student1-email: student1@example.com
+    student2-email: student2@example.com
+    student-password: student123

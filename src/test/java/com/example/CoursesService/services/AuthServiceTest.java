@@ -78,7 +78,7 @@ class AuthServiceTest {
     @Test
     void login_successReturnToken() {
         doNothing().when(userService).ensureEmailTaken(eq(email));
-        when(userService.getUser(email)).thenReturn(u);
+        when(userService.getUserByEmail(email)).thenReturn(u);
         when(passwordEncoder.matches(password, u.getPasswordHash())).thenReturn(true);
         when(jwtService.generateToken(u)).thenReturn(token);
 
@@ -88,7 +88,7 @@ class AuthServiceTest {
     @Test
     void login_failReturnTokenUserNotFound_throwsException() {
         doNothing().when(userService).ensureEmailTaken(eq(email));
-        when(userService.getUser(email)).thenThrow(new UserNotFoundException(""));
+        when(userService.getUserByEmail(email)).thenThrow(new UserNotFoundException(""));
 
         assertThrows(UserNotFoundException.class, () -> authService.login(requsetDto));
     }

@@ -56,7 +56,7 @@ class UserServiceTest {
 
         when(userRepository.findByEmail(eq(email))).thenReturn(Optional.of(u));
 
-        assertEquals(u, userService.getUser(email));
+        assertEquals(u, userService.getUserByEmail(email));
     }
 
     @Test
@@ -64,7 +64,7 @@ class UserServiceTest {
 
         when(userRepository.findByEmail(eq(email))).thenReturn(Optional.empty());
 
-        assertThrows(UserNotFoundException.class, () -> userService.getUser(email));
+        assertThrows(UserNotFoundException.class, () -> userService.getUserByEmail(email));
     }
 
     @Test

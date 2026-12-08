@@ -30,8 +30,8 @@ public class Question {
     @NonNull
     private Quiz quiz;
 
-    @Lob
-    @Column(name = "text", nullable = false)
+    @Column(name = "text", nullable = false, columnDefinition = "TEXT")
+    @NonNull
     private String text;
 
     @Enumerated(EnumType.STRING)
