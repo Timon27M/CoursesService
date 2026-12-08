@@ -23,10 +23,22 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
 
     boolean existsByTitleAndTeacher(String title, User teacher);
 
-    // Подтягиваем модули и уроки одним запросом (обход lazy для чтения структуры)
+//    // Подтягиваем модули и уроки одним запросом (обход lazy для чтения структуры)
+//    @Query("select distinct c from Course c " +
+//            "left join fetch c.modules m " +
+//            "left join fetch m.lessons " +
+//            "where c.id = :id")
+//    Optional<Course> findByIdWithStructure(@Param("id") UUID id);
+
+    // 1) курс + модули
     @Query("select distinct c from Course c " +
-            "left join fetch c.modules m " +
-            "left join fetch m.lessons " +
+            "left join fetch c.modules " +
             "where c.id = :id")
-    Optional<Course> findByIdWithStructure(@Param("id") UUID id);
+    Optional<Course> findByIdWithModules(@Param("id") UUID id);
+
+    // 2) модуль + уроки (по списку id модулей)
+    @Query("select distinct m from Module m " +
+            "left join fetch m.lessons " +
+            "where m.id in :moduleIds")
+    List<Module> findModulesWithLessons(@Param("moduleIds") List<UUID> moduleIds);
 }

@@ -2,6 +2,7 @@ package com.example.CoursesService.services;
 
 import com.example.CoursesService.entities.Category;
 import com.example.CoursesService.entities.Course;
+import com.example.CoursesService.entities.Module;
 import com.example.CoursesService.entities.Tag;
 import com.example.CoursesService.entities.User;
 import com.example.CoursesService.enums.UserRole;
@@ -103,12 +104,7 @@ public class CourseService {
      */
     @Transactional
     public void deleteCourse(UUID courseId) {
-        Course course = getById(courseId);
-        long reviews = courseReviewRepository.countByCourse(course);
-        if (reviews > 0) {
-            throw new InvalidOperationException(
-                    "Нельзя удалить курс id=" + courseId + ": есть отзывы (" + reviews + ")");
-        }
+        Course course = courseRepository.getById(courseId);
 
         long enrollments = enrollmentRepository.countByCourse(course);
         if (enrollments > 0) {
@@ -130,8 +126,14 @@ public class CourseService {
      */
     @Transactional(readOnly = true)
     public Course getByIdWithStructure(UUID courseId) {
-        return courseRepository.findByIdWithStructure(courseId)
+        Course course = courseRepository.findByIdWithModules(courseId)
                 .orElseThrow(() -> new CourseNotFoundException(courseId));
+
+        // Явно инициализируем lessons у каждого модуля (внутри транзакции)
+        for (Module module : course.getModules()) {
+            module.getLessons().size(); // triggers lazy load внутри сессии
+        }
+        return course;
     }
 
     @Transactional(readOnly = true)

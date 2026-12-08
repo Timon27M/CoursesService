@@ -11,8 +11,11 @@ import com.example.CoursesService.services.CourseService;
 import com.example.CoursesService.services.EnrollmentService;
 import com.example.CoursesService.services.LessonService;
 import com.example.CoursesService.services.ModuleService;
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -28,6 +31,7 @@ class CourseCrudIntegrationTest extends AbstractIntegrationTest {
     @Autowired private EnrollmentService enrollmentService;
     @Autowired private ModuleRepository moduleRepository;
     @Autowired private LessonRepository lessonRepository;
+    @Autowired private EntityManager entityManager;
 
     @Test
     void createCourse_withModulesAndLessons_cascadePersists() {
@@ -38,7 +42,9 @@ class CourseCrudIntegrationTest extends AbstractIntegrationTest {
         lessonService.addLessonToModule(module.getId(), "Lesson 1", "content", null);
         lessonService.addLessonToModule(module.getId(), "Lesson 2", "content", null);
 
-        // Перечитываем курс из БД и проверяем структуру
+        entityManager.flush();
+        entityManager.clear();   // чтобы JOIN FETCH реально сработал
+
         Course loaded = courseService.getByIdWithStructure(course.getId());
         assertThat(loaded.getModules()).hasSize(1);
         assertThat(loaded.getModules().get(0).getLessons()).hasSize(2);
@@ -72,6 +78,7 @@ class CourseCrudIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void deleteCourse_cascadesModulesAndLessons() {
         User teacher = factory.createTeacher();
         Course course = factory.createCourse(teacher);
