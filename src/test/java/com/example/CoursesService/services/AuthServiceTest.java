@@ -4,6 +4,7 @@ import com.example.CoursesService.dto.authDto.authorization.AuthorizationRequest
 import com.example.CoursesService.entities.User;
 import com.example.CoursesService.exceptions.UserAlreadyConfirmedException;
 import com.example.CoursesService.exceptions.UserNotFoundException;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,12 +18,12 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class AuthServiceTest {
-    private String email = "test@test.com";
-    private String password = "password1234";
-    private String token = "TOKEN1234";
-    private User u = new User(email, password);
+    private String email;
+    private String password;
+    private String token;
+    private User u;
 
-    private AuthorizationRequestDto requsetDto = new AuthorizationRequestDto(email, password);
+    private AuthorizationRequestDto requsetDto;
 
     @Mock
     private UserService userService;
@@ -35,6 +36,16 @@ class AuthServiceTest {
 
     @InjectMocks
     private AuthService authService;
+
+    @BeforeEach
+    void setUp() {
+        email = "test@test.com";
+        password = "password1234";
+        token = "TOKEN1234";
+        u = new User(email, password);
+        requsetDto = new AuthorizationRequestDto(email, password);
+
+    }
 
     @Test
     void register_successReturnToken() {

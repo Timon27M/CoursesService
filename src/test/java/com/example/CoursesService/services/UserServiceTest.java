@@ -4,6 +4,7 @@ import com.example.CoursesService.entities.User;
 import com.example.CoursesService.exceptions.UserAlreadyConfirmedException;
 import com.example.CoursesService.exceptions.UserNotFoundException;
 import com.example.CoursesService.repositoreis.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,14 +22,20 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class UserServiceTest {
 
-    private final String email = "test@test.com";
-    User u = new User("test@test.com", "password1234");
+    private String email;
+    User u;
 
     @Mock
     private UserRepository userRepository;
 
     @InjectMocks
     private UserService userService;
+
+    @BeforeEach
+    void setUp() {
+        u = new User("test@test.com", "password1234");
+        email = "test@test.com";
+    }
 
     @Test
     void createUser_savesAndReturnsUser() {
