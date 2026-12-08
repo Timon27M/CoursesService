@@ -33,6 +33,11 @@ public class UserService {
         return userRepository.findByUserId(userId).orElseThrow(() -> new UserNotFoundException(userId.toString()));
     }
 
+    public User getUserById(UUID userId) {
+        return userRepository.findByUserId(userId)
+                .orElseThrow(() -> new UserNotFoundException(userId.toString()));
+    }
+
     public void ensureEmailNotTaken(String email) {
         if (userRepository.existsByEmail(email)) {
             throw new UserAlreadyConfirmedException(email);

@@ -12,7 +12,8 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
-@Table(name = "enrollment")
+@Table(name = "enrollment",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "course_id"}))
 @NoArgsConstructor
 @RequiredArgsConstructor
 public class Enrollment {
@@ -29,7 +30,7 @@ public class Enrollment {
     private User user;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "course_id", nullable = false,  updatable = false)
+    @JoinColumn(name = "course_id", nullable = false, updatable = false)
     @Setter(AccessLevel.NONE)
     @NonNull
     private Course course;
