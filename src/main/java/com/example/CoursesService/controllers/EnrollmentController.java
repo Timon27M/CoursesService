@@ -30,10 +30,8 @@ public class EnrollmentController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Запись текущего студента на курс.
-     * studentId берётся из JWT — студент не может записать другого.
-     */
+    // Запись текущего студента на курс.
+    // studentId берётся из JWT — студент не может записать другого.
     @PostMapping
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<EnrollmentResponse> enroll(@PathVariable UUID courseId) {
@@ -42,10 +40,8 @@ public class EnrollmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(EnrollmentResponse.from(enrollment));
     }
 
-    /**
-     * Отписка текущего студента от курса (или ADMIN — за любого).
-     * Если ADMIN — можно передать ?studentId=... ; иначе игнорируется и берётся текущий.
-     */
+    // Отписка текущего студента от курса (или ADMIN — за любого).
+    // Если ADMIN — можно передать ?studentId=... ; иначе игнорируется и берётся текущий.
     @DeleteMapping
     @PreAuthorize("hasAnyRole('STUDENT', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> unenroll(@PathVariable UUID courseId,
@@ -56,10 +52,8 @@ public class EnrollmentController {
         return ResponseEntity.ok(new DefaultSuccessResponse("Отписка от курса выполнена"));
     }
 
-    /**
-     * Список записей на курс (студенты курса).
-     * Доступно владельцу-преподавателю курса или ADMIN.
-     */
+    // Список записей на курс (студенты курса).
+    // Доступно владельцу-преподавателю курса или ADMIN.
     @GetMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional(readOnly = true)
@@ -71,10 +65,8 @@ public class EnrollmentController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Смена статуса записи (ACTIVE -> COMPLETED).
-     * Доступно владельцу-преподавателю курса или ADMIN.
-     */
+    // Смена статуса записи (ACTIVE -> COMPLETED).
+    // Доступно владельцу-преподавателю курса или ADMIN.
     @PatchMapping("/{enrollmentId}/status")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<EnrollmentResponse> updateStatus(@PathVariable UUID courseId,
@@ -89,8 +81,6 @@ public class EnrollmentController {
         return ResponseEntity.ok(EnrollmentResponse.from(updated));
     }
 
-    // ======================== helpers ========================
-
     private UUID resolveTargetStudentId(User current, UUID requestedStudentId) {
         if (current.getUserRole() == UserRole.ADMIN) {
             if (requestedStudentId == null) {
@@ -99,7 +89,7 @@ public class EnrollmentController {
             }
             return requestedStudentId;
         }
-        // STUDENT может отписать только себя
+
         if (requestedStudentId != null && !requestedStudentId.equals(current.getUserId())) {
             throw new InvalidOperationException(
                     "Студент может отписать только себя");

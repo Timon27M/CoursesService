@@ -18,10 +18,6 @@ public class ModuleService {
     private final ModuleRepository moduleRepository;
     private final CourseService courseService;
 
-    /**
-     * Добавление модуля в курс.
-     * @param orderIndex порядковый номер; если null — ставим в конец (count + 1).
-     */
     @Transactional
     public Module addModuleToCourse(UUID courseId,
                                     String title,
@@ -65,7 +61,7 @@ public class ModuleService {
         Module module = getById(moduleId);
 
         if (newTitle != null && !newTitle.isBlank() && !module.getTitle().equals(newTitle)) {
-            // проверка дубликата в рамках курса
+
             moduleRepository.findByCourseAndTitle(module.getCourse(), newTitle)
                     .ifPresent(m -> {
                         throw new DuplicateEntityException(
@@ -86,10 +82,7 @@ public class ModuleService {
     @Transactional
     public void deleteModule(UUID moduleId) {
         Module module = getById(moduleId);
-        // cascade = ALL, orphanRemoval = true на Course.modules и Module.lessons
-        // => удалятся уроки, их задания, а также Quiz модуля (если есть) — thanks to cascade на Quiz?
-        // ВНИМАНИЕ: в Module.quiz связь @OneToOne(mappedBy = "module", fetch = LAZY) БЕЗ каскада.
-        // Если у модуля есть Quiz — удаление упадёт на FK. Проверим и запретим.
+
         if (module.getQuiz() != null) {
             throw new com.example.CoursesService.exceptions.InvalidOperationException(
                     "Нельзя удалить модуль id=" + moduleId + ": к нему привязан тест (Quiz). "

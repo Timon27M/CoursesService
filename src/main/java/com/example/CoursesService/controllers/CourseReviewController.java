@@ -28,9 +28,7 @@ public class CourseReviewController {
     private final CourseReviewService courseReviewService;
     private final UserService userService;
 
-    /**
-     * Оставить отзыв на курс. Студент — сам (studentId из JWT).
-     */
+    // Оставить отзыв на курс. Студент — сам (studentId из JWT).
     @PostMapping
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<CourseReviewResponse> leaveReview(@PathVariable UUID courseId,
@@ -41,9 +39,7 @@ public class CourseReviewController {
         return ResponseEntity.status(HttpStatus.CREATED).body(CourseReviewResponse.from(review));
     }
 
-    /**
-     * Список отзывов курса. Доступно всем аутентифицированным.
-     */
+    // Список отзывов курса. Доступно всем аутентифицированным.
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<List<CourseReviewResponse>> getReviews(@PathVariable UUID courseId) {
@@ -53,9 +49,7 @@ public class CourseReviewController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Обновление отзыва. Автор отзыва или ADMIN.
-     */
+    // Обновление отзыва. Автор отзыва или ADMIN.
     @PutMapping("/{reviewId}")
     @PreAuthorize("hasAnyRole('STUDENT', 'ADMIN')")
     public ResponseEntity<CourseReviewResponse> updateReview(@PathVariable UUID courseId,
@@ -70,9 +64,7 @@ public class CourseReviewController {
         return ResponseEntity.ok(CourseReviewResponse.from(updated));
     }
 
-    /**
-     * Удаление отзыва. Автор отзыва или ADMIN.
-     */
+    // даление отзыва. Автор отзыва или ADMIN.
     @DeleteMapping("/{reviewId}")
     @PreAuthorize("hasAnyRole('STUDENT', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> deleteReview(@PathVariable UUID courseId,
@@ -84,8 +76,6 @@ public class CourseReviewController {
         courseReviewService.deleteReview(reviewId);
         return ResponseEntity.ok(new DefaultSuccessResponse("Отзыв удалён"));
     }
-
-    // ======================== helpers ========================
 
     private void ensureReviewBelongsToCourse(CourseReview review, UUID courseId) {
         if (!review.getCourse().getId().equals(courseId)) {

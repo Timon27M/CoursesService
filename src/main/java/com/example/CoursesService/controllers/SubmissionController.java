@@ -34,10 +34,8 @@ public class SubmissionController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Сдача решения текущим студентом.
-     * studentId берётся из JWT — студент не может сдать за другого.
-     */
+    // Сдача решения текущим студентом.
+    // studentId берётся из JWT — студент не может сдать за другого.
     @PostMapping
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<SubmissionResponse> submit(@PathVariable UUID assignmentId,
@@ -48,10 +46,8 @@ public class SubmissionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(SubmissionResponse.from(submission));
     }
 
-    /**
-     * Список решений по заданию (для преподавателя).
-     * Доступно владельцу-преподавателю курса, к которому относится задание, или ADMIN.
-     */
+    // Список решений по заданию (для преподавателя).
+    // Доступно владельцу-преподавателю курса, к которому относится задание, или ADMIN.
     @GetMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional(readOnly = true)
@@ -63,9 +59,7 @@ public class SubmissionController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Оценивание решения. Доступно владельцу-преподавателю курса или ADMIN.
-     */
+    // Оценивание решения. Доступно владельцу-преподавателю курса или ADMIN.
     @PatchMapping("/{submissionId}/grade")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<SubmissionResponse> grade(@PathVariable UUID assignmentId,
@@ -80,9 +74,6 @@ public class SubmissionController {
         return ResponseEntity.ok(SubmissionResponse.from(updated));
     }
 
-    /**
-     * Удаление решения. Доступно владельцу-преподавателю курса или ADMIN.
-     */
     @DeleteMapping("/{submissionId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> delete(@PathVariable UUID assignmentId,
@@ -95,12 +86,6 @@ public class SubmissionController {
         return ResponseEntity.ok(new DefaultSuccessResponse("Решение удалено"));
     }
 
-    // ======================== helpers ========================
-
-    /**
-     * Проверяет, что текущий пользователь — владелец курса, к которому относится задание, или ADMIN.
-     * Цепочка: Assignment -> Lesson -> Module -> Course.
-     */
     private void ensureAssignmentOwnerOrAdmin(UUID assignmentId) {
         User current = userService.getCurrentUserById();
         if (current.getUserRole() == UserRole.ADMIN) {

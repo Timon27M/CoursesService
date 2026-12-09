@@ -1,5 +1,6 @@
-package com.example.CoursesService;
+package com.example.CoursesService.integration;
 
+import com.example.CoursesService.AbstractIntegrationTest;
 import com.example.CoursesService.entities.Course;
 import com.example.CoursesService.entities.CourseReview;
 import com.example.CoursesService.entities.User;

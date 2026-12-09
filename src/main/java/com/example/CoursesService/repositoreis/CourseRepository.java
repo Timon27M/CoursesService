@@ -23,7 +23,6 @@ public interface CourseRepository extends JpaRepository<Course, UUID> {
 
     boolean existsByTitleAndTeacher(String title, User teacher);
 
-//    // Подтягиваем модули и уроки одним запросом (обход lazy для чтения структуры)
 //    @Query("select distinct c from Course c " +
 //            "left join fetch c.modules m " +
 //            "left join fetch m.lessons " +

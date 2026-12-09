@@ -23,14 +23,6 @@ public class EnrollmentService {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Запись студента на курс.
-     * Проверки:
-     *  - пользователь существует;
-     *  - роль пользователя — STUDENT;
-     *  - курс существует;
-     *  - пользователь ещё не записан на этот курс.
-     */
     @Transactional
     public Enrollment enrollStudent(UUID courseId, UUID studentId) {
         User student = userService.getUserById(studentId);
@@ -47,13 +39,10 @@ public class EnrollmentService {
         }
 
         Enrollment enrollment = new Enrollment(student, course);
-        // status по умолчанию ACTIVE — задан в сущности
+
         return enrollmentRepository.save(enrollment);
     }
 
-    /**
-     * Отписка студента от курса (удаление записи).
-     */
     @Transactional
     public void unenrollStudent(UUID courseId, UUID studentId) {
         Course course = courseService.getById(courseId);
@@ -65,9 +54,6 @@ public class EnrollmentService {
         enrollmentRepository.delete(enrollment);
     }
 
-    /**
-     * Смена статуса записи (например, ACTIVE -> COMPLETED по завершении курса).
-     */
     @Transactional
     public Enrollment updateStatus(UUID enrollmentId, EnrollmentStatus newStatus) {
         Enrollment enrollment = getById(enrollmentId);
@@ -81,27 +67,18 @@ public class EnrollmentService {
                 .orElseThrow(() -> new EnrollmentNotFoundException(enrollmentId));
     }
 
-    /**
-     * Список записей на курс (все студенты курса).
-     */
     @Transactional(readOnly = true)
     public List<Enrollment> getEnrollmentsByCourse(UUID courseId) {
         Course course = courseService.getById(courseId);
         return enrollmentRepository.findByCourse(course);
     }
 
-    /**
-     * Список записей конкретного студента (все курсы, на которые он записан).
-     */
     @Transactional(readOnly = true)
     public List<Enrollment> getEnrollmentsByStudent(UUID studentId) {
         User student = userService.getUserById(studentId);
         return enrollmentRepository.findByUser(student);
     }
 
-    /**
-     * Проверка: записан ли студент на курс.
-     */
     @Transactional(readOnly = true)
     public boolean isEnrolled(UUID courseId, UUID studentId) {
         Course course = courseService.getById(courseId);

@@ -24,10 +24,6 @@ public class TagService {
         return tagRepository.save(new Tag(name));
     }
 
-    /**
-     * Возвращает существующий тег или создаёт новый.
-     * Удобно при создании/обновлении курса, когда теги передаются по имени.
-     */
     @Transactional
     public Tag getOrCreate(String name) {
         return tagRepository.findByName(name)
@@ -64,8 +60,7 @@ public class TagService {
     @Transactional
     public void deleteTag(UUID id) {
         Tag tag = getById(id);
-        // Связь M-M: при удалении тега из course_tag Hibernate сам почистит join-таблицу,
-        // но сами курсы останутся. Это безопасно.
+
         tagRepository.delete(tag);
     }
 }

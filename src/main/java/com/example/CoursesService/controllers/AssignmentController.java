@@ -4,18 +4,11 @@ import com.example.CoursesService.dto.assignment.requests.CreateAssignmentReques
 import com.example.CoursesService.dto.assignment.requests.UpdateAssignmentRequest;
 import com.example.CoursesService.dto.assignment.responses.AssignmentResponse;
 import com.example.CoursesService.dto.global.DefaultSuccessResponse;
-import com.example.CoursesService.entities.Assignment;
-import com.example.CoursesService.entities.Course;
-import com.example.CoursesService.entities.Lesson;
+import com.example.CoursesService.entities.*;
 import com.example.CoursesService.entities.Module;
-import com.example.CoursesService.entities.User;
 import com.example.CoursesService.enums.UserRole;
 import com.example.CoursesService.exceptions.InvalidOperationException;
-import com.example.CoursesService.services.AssignmentService;
-import com.example.CoursesService.services.CourseService;
-import com.example.CoursesService.services.LessonService;
-import com.example.CoursesService.services.ModuleService;
-import com.example.CoursesService.services.UserService;
+import com.example.CoursesService.services.*;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -37,9 +30,6 @@ public class AssignmentController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Список заданий урока.
-     */
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<List<AssignmentResponse>> getAssignments(@PathVariable UUID courseId,
@@ -52,9 +42,7 @@ public class AssignmentController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Создание задания. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Создание задания. Только владелец-преподаватель курса или ADMIN.
     @PostMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<AssignmentResponse> createAssignment(
@@ -71,9 +59,7 @@ public class AssignmentController {
         return ResponseEntity.status(HttpStatus.CREATED).body(AssignmentResponse.from(assignment));
     }
 
-    /**
-     * Задание по id.
-     */
+    // Задание по id.
     @GetMapping("/{assignmentId}")
     @Transactional(readOnly = true)
     public ResponseEntity<AssignmentResponse> getAssignment(@PathVariable UUID courseId,
@@ -86,9 +72,7 @@ public class AssignmentController {
         return ResponseEntity.ok(AssignmentResponse.from(assignment));
     }
 
-    /**
-     * Обновление задания. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Обновление задания. Только владелец-преподаватель курса или ADMIN.
     @PutMapping("/{assignmentId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<AssignmentResponse> updateAssignment(
@@ -109,9 +93,7 @@ public class AssignmentController {
         return ResponseEntity.ok(AssignmentResponse.from(updated));
     }
 
-    /**
-     * Удаление задания. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Удаление задания. Только владелец-преподаватель курса или ADMIN.
     @DeleteMapping("/{assignmentId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> deleteAssignment(
@@ -129,8 +111,6 @@ public class AssignmentController {
         assignmentService.deleteAssignment(assignmentId);
         return ResponseEntity.ok(new DefaultSuccessResponse("Задание удалено"));
     }
-
-    // ======================== helpers ========================
 
     private void ensureCourseOwnerOrAdmin(UUID courseId) {
         User current = userService.getCurrentUserById();

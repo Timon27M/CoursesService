@@ -25,8 +25,6 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // ======================== АВТОРИЗАЦИЯ / АУТЕНТИФИКАЦИЯ ========================
-
     @ExceptionHandler({IllegalArgumentException.class, ServletException.class})
     public ResponseEntity<ErrorResponse> handleAuthExceptions(Exception ex) {
         log.error(ex.getMessage());
@@ -47,8 +45,6 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(HttpStatus.CONFLICT.value(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
-
-    // ======================== ДОСТУП ========================
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErrorResponse> handleIllegalStateException(IllegalStateException ex) {
@@ -74,8 +70,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
     }
 
-    // ======================== ВАЛИДАЦИЯ ВХОДНЫХ ДАННЫХ ========================
-
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(
             HttpMessageNotReadableException ex) {
@@ -84,9 +78,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
     }
 
-    /**
-     * Ошибки @Valid на DTO (@NotBlank, @Size, @Email и т.п.) — собираем все сообщения.
-     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException ex) {
         String message = ex.getBindingResult().getFieldErrors().stream()
@@ -97,14 +88,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
-    // ======================== НАШИ БИЗНЕС-ИСКЛЮЧЕНИЯ ========================
-
-    /**
-     * Все наследники NotFoundException (CourseNotFound, ModuleNotFound, LessonNotFound,
-     * AssignmentNotFound, SubmissionNotFound, QuizNotFound, QuestionNotFound,
-     * CategoryNotFound, TagNotFound, EnrollmentNotFound, CourseReviewNotFound и т.д.)
-     * → 404 Not Found.
-     */
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(NotFoundException ex) {
         log.error(ex.getMessage());
@@ -112,9 +95,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
-    /**
-     * JPA EntityNotFoundException (например, при работе с репозиторием напрямую) → 404.
-     */
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleEntityNotFoundException(EntityNotFoundException ex) {
         log.error(ex.getMessage());
@@ -122,10 +102,6 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
-    /**
-     * Все наследники DuplicateEntityException (AlreadyEnrolled, AlreadySubmitted,
-     * AlreadyReviewed, QuizAlreadyExistsForModule) → 409 Conflict.
-     */
     @ExceptionHandler(DuplicateEntityException.class)
     public ResponseEntity<ErrorResponse> handleDuplicate(DuplicateEntityException ex) {
         log.error(ex.getMessage());
@@ -133,18 +109,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
-    /**
-     * Все наследники InvalidOperationException (InvalidQuizAnswer, InvalidRating,
-     * CourseHasEnrollments) → 400 Bad Request.
-     */
     @ExceptionHandler(InvalidOperationException.class)
     public ResponseEntity<ErrorResponse> handleInvalidOperation(InvalidOperationException ex) {
         log.error(ex.getMessage());
         ErrorResponse error = new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
-
-    // ======================== ПРОЧЕЕ ========================
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ErrorResponse> handleResponseStatusException(ResponseStatusException ex) {

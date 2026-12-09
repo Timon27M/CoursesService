@@ -1,5 +1,6 @@
-package com.example.CoursesService;
+package com.example.CoursesService.integration;
 
+import com.example.CoursesService.AbstractIntegrationTest;
 import com.example.CoursesService.entities.AnswerOption;
 import com.example.CoursesService.entities.Course;
 import com.example.CoursesService.entities.Module;
@@ -92,7 +93,6 @@ class QuizIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void takeQuiz_partialCorrect_scoresOnlyFullMatches() {
-        // q1 правильно, q2 — выбран только один из двух правильных => q2 не засчитан
         QuizSubmission result = quizTakingService.takeQuiz(student.getUserId(), quiz.getId(),
                 Map.of(
                         q1.getId(), List.of(q1Correct.getId()),
