@@ -31,10 +31,8 @@ public class StudentController {
     private final SubmissionService submissionService;
     private final CourseReviewService courseReviewService;
 
-    /**
-     * Список записей (курсов) студента.
-     * Доступно: сам студент или ADMIN.
-     */
+    // Список записей (курсов) студента.
+    // Доступно: сам студент или ADMIN.
     @GetMapping
     @PreAuthorize("hasAnyRole('STUDENT', 'ADMIN')")
     @Transactional(readOnly = true)
@@ -58,10 +56,8 @@ public class StudentController {
         }
     }
 
-    /**
-     * Список решений студента (все сданные работы).
-     * Доступно: сам студент или ADMIN.
-     */
+    // Список решений студента (все сданные работы).
+    // Доступно: сам студент или ADMIN.
     @GetMapping("/submissions")
     @PreAuthorize("hasAnyRole('STUDENT', 'ADMIN')")
     @Transactional(readOnly = true)

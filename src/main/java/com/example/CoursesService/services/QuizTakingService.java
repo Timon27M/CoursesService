@@ -31,16 +31,6 @@ public class QuizTakingService {
     private final QuizService quizService;
     private final UserService userService;
 
-    /**
-     * Прохождение теста студентом.
-     *
-     * @param studentId        id студента
-     * @param quizId           id теста
-     * @param answers          Map: questionId -> список выбранных optionId.
-     *                         Для SINGLE_CHOICE — список из одного элемента.
-     *                         Для MULTIPLE_CHOICE — набор выбранных.
-     * @return сохранённый QuizSubmission с итоговым score (кол-во правильных вопросов)
-     */
     @Transactional
     public QuizSubmission takeQuiz(UUID studentId,
                                    UUID quizId,
@@ -54,7 +44,6 @@ public class QuizTakingService {
 
         Quiz quiz = quizService.getById(quizId);
 
-        // Проверяем, что структура теста корректна (иначе подсчёт бессмыслен)
         quizService.validateQuizStructure(quizId);
 
         List<Question> questions = questionRepository.findByQuiz(quiz);
@@ -62,7 +51,6 @@ public class QuizTakingService {
             throw new InvalidOperationException("Тест id=" + quizId + " не содержит вопросов.");
         }
 
-        // Проверяем, что в answers переданы все вопросы теста и нет лишних
         Set<UUID> questionIds = questions.stream().map(Question::getId).collect(Collectors.toSet());
         if (!answers.keySet().equals(questionIds)) {
             throw new InvalidQuizAnswerException(
@@ -75,7 +63,6 @@ public class QuizTakingService {
         for (Question question : questions) {
             List<UUID> selectedIds = answers.get(question.getId());
 
-            // Валидация выбранных вариантов: они должны принадлежать этому вопросу
             Set<UUID> optionsOfQuestion = answerOptionRepository.findByQuestion(question)
                     .stream().map(AnswerOption::getId).collect(Collectors.toSet());
 
@@ -89,7 +76,6 @@ public class QuizTakingService {
                                 + " переданы варианты, не принадлежащие этому вопросу.");
             }
 
-            // Для SINGLE_CHOICE — ровно один выбранный
             if (question.getType() == com.example.CoursesService.enums.QuestionType.SINGLE_CHOICE
                     && selectedIds.size() != 1) {
                 throw new InvalidQuizAnswerException(
@@ -97,14 +83,11 @@ public class QuizTakingService {
                                 + " должен быть выбран ровно один вариант.");
             }
 
-            // Множество выбранных
             Set<UUID> selectedSet = new HashSet<>(selectedIds);
 
-            // Множество правильных
             Set<UUID> correctSet = answerOptionRepository.findByQuestionAndIsCorrectTrue(question)
                     .stream().map(AnswerOption::getId).collect(Collectors.toSet());
 
-            // Полное совпадение = 1 балл
             if (selectedSet.equals(correctSet)) {
                 score++;
             }

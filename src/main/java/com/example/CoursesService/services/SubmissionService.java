@@ -22,13 +22,6 @@ public class SubmissionService {
     private final AssignmentService assignmentService;
     private final UserService userService;
 
-    /**
-     * Отправка решения студентом.
-     * Проверки:
-     *  - пользователь существует и имеет роль STUDENT;
-     *  - задание существует;
-     *  - студент ещё не сдавал это задание (unique constraint на БД + проверка в сервисе).
-     */
     @Transactional
     public Submission submitAssignment(UUID studentId, UUID assignmentId, String content) {
         User student = userService.getUserById(studentId);
@@ -46,16 +39,10 @@ public class SubmissionService {
 
         Submission submission = new Submission(assignment, student);
         submission.setContent(content);
-        // score и feedback остаются null до проверки преподавателем
 
         return submissionRepository.save(submission);
     }
 
-    /**
-     * Оценивание решения преподавателем.
-     * @param score балл (может быть null — «снять оценку»)
-     * @param feedback комментарий (может быть null)
-     */
     @Transactional
     public Submission gradeSubmission(UUID submissionId, Integer score, String feedback) {
         Submission submission = getById(submissionId);

@@ -77,11 +77,7 @@ public class LessonService {
     @Transactional
     public void deleteLesson(UUID lessonId) {
         Lesson lesson = getById(lessonId);
-        // cascade = ALL, orphanRemoval = true на Lesson.assignments
-        // => задания удалятся вместе с уроком.
-        // Но если по заданиям уже есть Submission — FK-ошибка, т.к. в Assignment.submissions
-        // cascade = ALL, orphanRemoval = true, а Submission ссылается на Assignment (nullable=false).
-        // Проверим наличие решений и запретим удаление, чтобы не терять данные студентов.
+
         boolean hasSubmissions = lesson.getAssignments().stream()
                 .anyMatch(a -> !a.getSubmissions().isEmpty());
         if (hasSubmissions) {

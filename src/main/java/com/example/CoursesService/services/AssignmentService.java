@@ -18,9 +18,6 @@ public class AssignmentService {
     private final AssignmentRepository assignmentRepository;
     private final LessonService lessonService;
 
-    /**
-     * Создание задания к уроку.
-     */
     @Transactional
     public Assignment createAssignment(UUID lessonId,
                                        String title,
@@ -76,9 +73,7 @@ public class AssignmentService {
     @Transactional
     public void deleteAssignment(UUID assignmentId) {
         Assignment assignment = getById(assignmentId);
-        // Assignment.submissions — cascade = ALL, orphanRemoval = true.
-        // Технически удаление снесёт и решения. Но по логике «не терять данные» —
-        // запрещаем, если уже есть submissions. (Согласовано с подходом в LessonService.)
+
         if (!assignment.getSubmissions().isEmpty()) {
             throw new com.example.CoursesService.exceptions.InvalidOperationException(
                     "Нельзя удалить задание id=" + assignmentId

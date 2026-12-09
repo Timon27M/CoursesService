@@ -1,4 +1,4 @@
-package com.example.CoursesService;
+package com.example.CoursesService.integration;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

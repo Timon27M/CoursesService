@@ -7,12 +7,8 @@ import com.example.CoursesService.dto.quiz.requests.CreateQuizRequest;
 import com.example.CoursesService.dto.quiz.responses.QuizForStudentResponse;
 import com.example.CoursesService.dto.quiz.responses.QuizResponse;
 import com.example.CoursesService.dto.quiz.responses.QuizStructureResponse;
-import com.example.CoursesService.entities.AnswerOption;
-import com.example.CoursesService.entities.Course;
+import com.example.CoursesService.entities.*;
 import com.example.CoursesService.entities.Module;
-import com.example.CoursesService.entities.Question;
-import com.example.CoursesService.entities.Quiz;
-import com.example.CoursesService.entities.User;
 import com.example.CoursesService.enums.UserRole;
 import com.example.CoursesService.exceptions.InvalidOperationException;
 import com.example.CoursesService.services.CourseService;
@@ -39,10 +35,9 @@ public class QuizController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Создание теста для модуля. Один модуль — один тест.
-     * Только владелец-преподаватель курса или ADMIN.
-     */
+    // Создание теста для модуля. Один модуль — один тест.
+    // Только владелец-преподаватель курса или ADMIN.
+
     @PostMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<QuizResponse> createQuiz(@PathVariable UUID courseId,
@@ -55,9 +50,7 @@ public class QuizController {
         return ResponseEntity.status(HttpStatus.CREATED).body(QuizResponse.from(quiz));
     }
 
-    /**
-     * Тест модуля (краткая карточка).
-     */
+    // Тест модуля (краткая карточка).
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<QuizResponse> getQuiz(@PathVariable UUID courseId,
@@ -67,10 +60,8 @@ public class QuizController {
         return ResponseEntity.ok(QuizResponse.from(quiz));
     }
 
-    /**
-     * Полная структура теста ДЛЯ ПРЕПОДАВАТЕЛЯ (с правильными ответами).
-     * Доступно владельцу-преподавателю курса или ADMIN.
-     */
+    // Полная структура теста ДЛЯ ПРЕПОДАВАТЕЛЯ (с правильными ответами).
+    // Доступно владельцу-преподавателю курса или ADMIN.
     @GetMapping("/structure")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional(readOnly = true)
@@ -84,9 +75,7 @@ public class QuizController {
         return ResponseEntity.ok(QuizStructureResponse.from(quiz, questions));
     }
 
-    /**
-     * Структура теста ДЛЯ СТУДЕНТА (без правильных ответов).
-     */
+    // Структура теста ДЛЯ СТУДЕНТА (без правильных ответов).
     @GetMapping("/take")
     @Transactional(readOnly = true)
     public ResponseEntity<QuizForStudentResponse> getForStudent(@PathVariable UUID courseId,
@@ -97,9 +86,7 @@ public class QuizController {
         return ResponseEntity.ok(QuizForStudentResponse.from(quiz, questions));
     }
 
-    /**
-     * Добавление вопроса в тест. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Добавление вопроса в тест. Только владелец-преподаватель курса или ADMIN.
     @PostMapping("/questions")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<QuestionResponse> addQuestion(@PathVariable UUID courseId,
@@ -113,9 +100,7 @@ public class QuizController {
         return ResponseEntity.status(HttpStatus.CREATED).body(QuestionResponse.from(question));
     }
 
-    /**
-     * Добавление варианта ответа к вопросу. Только владелец-преподаватель курса или ADMIN.
-     */
+    //Добавление варианта ответа к вопросу. Только владелец-преподаватель курса или ADMIN.
     @PostMapping("/questions/{questionId}/options")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<AnswerOptionResponse> addOption(@PathVariable UUID courseId,
@@ -130,10 +115,8 @@ public class QuizController {
         return ResponseEntity.status(HttpStatus.CREATED).body(AnswerOptionResponse.from(option));
     }
 
-    /**
-     * Валидация структуры теста (для проверки перед публикацией).
-     * Только владелец-преподаватель курса или ADMIN.
-     */
+    // Валидация структуры теста (для проверки перед публикацией).
+    // Только владелец-преподаватель курса или ADMIN.
     @PostMapping("/validate")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> validate(@PathVariable UUID courseId,
@@ -145,8 +128,6 @@ public class QuizController {
         quizService.validateQuizStructure(quiz.getId());
         return ResponseEntity.ok(new DefaultSuccessResponse("Структура теста корректна"));
     }
-
-    // ======================== вложенные DTO-ответы ========================
 
     public record QuestionResponse(UUID id, UUID quizId, String text,
                                    com.example.CoursesService.enums.QuestionType type) {
@@ -160,8 +141,6 @@ public class QuizController {
             return new AnswerOptionResponse(o.getId(), o.getQuestion().getId(), o.getText(), o.isCorrect());
         }
     }
-
-    // ======================== helpers ========================
 
     private void ensureCourseOwnerOrAdmin(UUID courseId) {
         User current = userService.getCurrentUserById();

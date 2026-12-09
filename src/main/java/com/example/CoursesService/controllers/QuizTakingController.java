@@ -33,10 +33,8 @@ public class QuizTakingController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Прохождение теста текущим студентом.
-     * studentId берётся из JWT.
-     */
+    // Прохождение теста текущим студентом.
+    // studentId берётся из JWT.
     @PostMapping("/take")
     @PreAuthorize("hasRole('STUDENT')")
     public ResponseEntity<QuizSubmissionResponse> takeQuiz(@PathVariable UUID courseId,
@@ -52,10 +50,8 @@ public class QuizTakingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(QuizSubmissionResponse.from(submission));
     }
 
-    /**
-     * Результаты по тесту (для преподавателя).
-     * Доступно владельцу-преподавателю курса или ADMIN.
-     */
+    // Результаты по тесту (для преподавателя).
+    // Доступно владельцу-преподавателю курса или ADMIN.
     @GetMapping("/results")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     @Transactional(readOnly = true)
@@ -71,9 +67,7 @@ public class QuizTakingController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Свои результаты по тесту (для студента).
-     */
+    // Свои результаты по тесту (для студента).
     @GetMapping("/my-results")
     @PreAuthorize("hasRole('STUDENT')")
     @Transactional(readOnly = true)
@@ -90,8 +84,6 @@ public class QuizTakingController {
                 .toList();
         return ResponseEntity.ok(response);
     }
-
-    // ======================== helpers ========================
 
     private void ensureCourseOwnerOrAdmin(UUID courseId) {
         User current = userService.getCurrentUserById();

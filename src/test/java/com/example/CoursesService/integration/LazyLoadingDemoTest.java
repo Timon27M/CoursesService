@@ -1,4 +1,4 @@
-package com.example.CoursesService;
+package com.example.CoursesService.integration;
 
 import com.example.CoursesService.entities.Course;
 import com.example.CoursesService.entities.Module;
@@ -28,7 +28,6 @@ class LazyLoadingDemoTest {
 
     @Test
     void lazyCollection_throwsOutsideTransaction() {
-        // Готовим данные в отдельной транзакции
         UUID courseId = transactionTemplate.execute(status -> {
             User teacher = factory.createTeacher();
             Course course = factory.createCourse(teacher);
@@ -36,10 +35,8 @@ class LazyLoadingDemoTest {
             return course.getId();
         });
 
-        // Загружаем курс БЕЗ структуры (modules — lazy) в отдельной транзакции
         Course course = transactionTemplate.execute(status -> courseService.getById(courseId));
 
-        // Транзакция закрыта. Обращаемся к lazy-коллекции -> LazyInitializationException
         assertThatThrownBy(() -> course.getModules().size())
                 .isInstanceOf(LazyInitializationException.class);
     }
@@ -53,10 +50,8 @@ class LazyLoadingDemoTest {
             return course.getId();
         });
 
-        // Загружаем курс СО структурой через JOIN FETCH (getByIdWithStructure)
         Course course = transactionTemplate.execute(status -> courseService.getByIdWithStructure(courseId));
 
-        // Транзакция закрыта, но коллекция уже инициализирована -> работает
         assertThat(course.getModules()).hasSize(1);
     }
 
@@ -69,10 +64,9 @@ class LazyLoadingDemoTest {
             return course.getId();
         });
 
-        // Обращаемся к коллекции ВНУТРИ транзакции -> работает
         Integer size = transactionTemplate.execute(status -> {
             Course course = courseService.getById(courseId);
-            return course.getModules().size(); // инициализация внутри сессии
+            return course.getModules().size();
         });
 
         assertThat(size).isEqualTo(1);

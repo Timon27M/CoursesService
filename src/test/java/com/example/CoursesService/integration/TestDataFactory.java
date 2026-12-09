@@ -1,4 +1,4 @@
-package com.example.CoursesService;
+package com.example.CoursesService.integration;
 
 import com.example.CoursesService.entities.Category;
 import com.example.CoursesService.entities.Course;

@@ -28,15 +28,6 @@ public class CourseReviewService {
     private static final int MIN_RATING = 1;
     private static final int MAX_RATING = 5;
 
-    /**
-     * Оставить отзыв на курс.
-     * Проверки:
-     *  - пользователь — STUDENT;
-     *  - курс существует;
-     *  - студент записан на курс (Enrollment существует);
-     *  - студент ещё не оставлял отзыв на этот курс (unique в БД + проверка в сервисе);
-     *  - rating в диапазоне 1..5.
-     */
     @Transactional
     public CourseReview leaveReview(UUID studentId,
                                     UUID courseId,
@@ -70,9 +61,6 @@ public class CourseReviewService {
         return courseReviewRepository.save(review);
     }
 
-    /**
-     * Обновление отзыва (rating/comment). Автор отзыва и курс не меняются.
-     */
     @Transactional
     public CourseReview updateReview(UUID reviewId, Integer newRating, String newComment) {
         CourseReview review = getById(reviewId);

@@ -34,9 +34,7 @@ public class LessonController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Список уроков модуля.
-     */
+    // Список уроков модуля.
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<List<LessonResponse>> getLessons(@PathVariable UUID courseId,
@@ -48,9 +46,7 @@ public class LessonController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Добавление урока в модуль. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Добавление урока в модуль. Только владелец-преподаватель курса или ADMIN.
     @PostMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<LessonResponse> addLesson(@PathVariable UUID courseId,
@@ -64,9 +60,7 @@ public class LessonController {
         return ResponseEntity.status(HttpStatus.CREATED).body(LessonResponse.from(lesson));
     }
 
-    /**
-     * Урок по id.
-     */
+    // Урок по id.
     @GetMapping("/{lessonId}")
     @Transactional(readOnly = true)
     public ResponseEntity<LessonResponse> getLesson(@PathVariable UUID courseId,
@@ -78,9 +72,7 @@ public class LessonController {
         return ResponseEntity.ok(LessonResponse.from(lesson));
     }
 
-    /**
-     * Обновление урока. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Обновление урока. Только владелец-преподаватель курса или ADMIN.
     @PutMapping("/{lessonId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<LessonResponse> updateLesson(@PathVariable UUID courseId,
@@ -98,9 +90,7 @@ public class LessonController {
         return ResponseEntity.ok(LessonResponse.from(updated));
     }
 
-    /**
-     * Удаление урока. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Удаление урока. Только владелец-преподаватель курса или ADMIN.
     @DeleteMapping("/{lessonId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> deleteLesson(@PathVariable UUID courseId,
@@ -115,8 +105,6 @@ public class LessonController {
         lessonService.deleteLesson(lessonId);
         return ResponseEntity.ok(new DefaultSuccessResponse("Урок удалён"));
     }
-
-    // ======================== helpers ========================
 
     private void ensureCourseOwnerOrAdmin(UUID courseId) {
         User current = userService.getCurrentUserById();

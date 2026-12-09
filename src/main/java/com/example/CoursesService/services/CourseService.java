@@ -31,14 +31,6 @@ public class CourseService {
     private final TagService tagService;
     private final UserService userService;
 
-    /**
-     * Создание курса.
-     * @param title       название
-     * @param description описание (может быть null)
-     * @param categoryId  id категории (обязательно)
-     * @param teacherId   id пользователя-преподавателя
-     * @param tagNames    имена тегов (могут быть null/пустыми) — существующие подтянутся, новые создадутся
-     */
     @Transactional
     public Course createCourse(String title,
                                String description,
@@ -68,10 +60,6 @@ public class CourseService {
         return courseRepository.save(course);
     }
 
-    /**
-     * Обновление базовых полей курса. Преподавателя и категорию не меняем
-     * (в сущности они updatable = false), поэтому только title/description/tags.
-     */
     @Transactional
     public Course updateCourse(UUID courseId,
                                String newTitle,
@@ -97,11 +85,6 @@ public class CourseService {
         return courseRepository.save(course);
     }
 
-    /**
-     * Удаление курса.
-     * Структура Module -> Lesson -> Assignment удаляется каскадно (cascade = ALL, orphanRemoval = true).
-     * Но если есть записи студентов (Enrollment) — запрещаем, чтобы не терять данные.
-     */
     @Transactional
     public void deleteCourse(UUID courseId) {
         Course course = courseRepository.getById(courseId);
@@ -120,10 +103,6 @@ public class CourseService {
                 .orElseThrow(() -> new CourseNotFoundException(courseId));
     }
 
-    /**
-     * Полная структура курса (модули + уроки) одним запросом.
-     * Обходит LazyInitializationException при чтении вне транзакции.
-     */
     @Transactional(readOnly = true)
     public Course getByIdWithStructure(UUID courseId) {
         Course course = courseRepository.findByIdWithModules(courseId)
@@ -159,9 +138,6 @@ public class CourseService {
         return courseRepository.findByTagsContaining(tag);
     }
 
-    /**
-     * Добавление тега к курсу (если тега ещё нет — создаётся).
-     */
     @Transactional
     public Course addTag(UUID courseId, String tagName) {
         Course course = getById(courseId);

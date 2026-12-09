@@ -27,9 +27,6 @@ public class QuizService {
     private final AnswerOptionRepository answerOptionRepository;
     private final ModuleService moduleService;
 
-    /**
-     * Создание теста для модуля. Один модуль — один тест.
-     */
     @Transactional
     public Quiz createQuiz(UUID moduleId, String title, Integer timeLimit) {
         Module module = moduleService.getById(moduleId);
@@ -43,11 +40,6 @@ public class QuizService {
         return quizRepository.save(quiz);
     }
 
-    /**
-     * Добавление вопроса к тесту.
-     * Для SINGLE_CHOICE в дальнейшем должен быть ровно один правильный вариант;
-     * для MULTIPLE_CHOICE — один или несколько. Проверка — в addAnswerOption/validate.
-     */
     @Transactional
     public Question addQuestion(UUID quizId, String text, QuestionType type) {
         Quiz quiz = getById(quizId);
@@ -56,9 +48,6 @@ public class QuizService {
         return questionRepository.save(question);
     }
 
-    /**
-     * Добавление варианта ответа к вопросу.
-     */
     @Transactional
     public AnswerOption addAnswerOption(UUID questionId, String text, boolean isCorrect) {
         Question question = questionRepository.findById(questionId)
@@ -69,12 +58,6 @@ public class QuizService {
         return answerOptionRepository.save(option);
     }
 
-    /**
-     * Проверка корректности структуры теста перед публикацией/прохождением:
-     *  - у каждого вопроса есть хотя бы один вариант;
-     *  - для SINGLE_CHOICE — ровно один правильный;
-     *  - для MULTIPLE_CHOICE — хотя бы один правильный.
-     */
     @Transactional(readOnly = true)
     public void validateQuizStructure(UUID quizId) {
         Quiz quiz = getById(quizId);

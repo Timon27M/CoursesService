@@ -29,10 +29,8 @@ public class CourseController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Создание курса. Преподаватель = текущий пользователь из JWT.
-     * Доступно TEACHER и ADMIN.
-     */
+    //Создание курса. Преподаватель = текущий пользователь из JWT.
+    // Доступно TEACHER и ADMIN.
     @PostMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<CourseShortResponse> create(@Valid @RequestBody CreateCourseRequest request) {
@@ -48,9 +46,7 @@ public class CourseController {
         return ResponseEntity.status(HttpStatus.CREATED).body(CourseShortResponse.from(course));
     }
 
-    /**
-     * Список всех курсов (краткие карточки).
-     */
+    // Список всех курсов (краткие карточки).
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<List<CourseShortResponse>> getAll() {
@@ -60,19 +56,15 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Курс по id (краткая карточка).
-     */
+    // Курс по id (краткая карточка).
     @GetMapping("/{id}")
     @Transactional(readOnly = true)
     public ResponseEntity<CourseShortResponse> getById(@PathVariable UUID id) {
         return ResponseEntity.ok(CourseShortResponse.from(courseService.getById(id)));
     }
 
-    /**
-     * Полная структура курса: модули + уроки.
-     * Использует JOIN FETCH (getByIdWithStructure), чтобы обойти LazyInitializationException.
-     */
+    // Полная структура курса: модули + уроки.
+    // Использует JOIN FETCH (getByIdWithStructure), чтобы обойти LazyInitializationException.
     @GetMapping("/{id}/structure")
     @Transactional(readOnly = true)
     public ResponseEntity<CourseStructureResponse> getStructure(@PathVariable UUID id) {
@@ -80,9 +72,7 @@ public class CourseController {
         return ResponseEntity.ok(CourseStructureResponse.from(course));
     }
 
-    /**
-     * Курсы по категории.
-     */
+    // Курсы по категории.
     @GetMapping("/by-category/{categoryId}")
     @Transactional(readOnly = true)
     public ResponseEntity<List<CourseShortResponse>> getByCategory(@PathVariable UUID categoryId) {
@@ -92,9 +82,7 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Курсы по преподавателю.
-     */
+    // Курсы по преподавателю.
     @GetMapping("/by-teacher/{teacherId}")
     @Transactional(readOnly = true)
     public ResponseEntity<List<CourseShortResponse>> getByTeacher(@PathVariable UUID teacherId) {
@@ -104,9 +92,7 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Курсы по тегу.
-     */
+    // Курсы по тегу.
     @GetMapping("/by-tag")
     @Transactional(readOnly = true)
     public ResponseEntity<List<CourseShortResponse>> getByTag(@RequestParam String name) {
@@ -116,9 +102,7 @@ public class CourseController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Обновление курса. Только владелец-преподаватель или ADMIN.
-     */
+    // Обновление курса. Только владелец-преподаватель или ADMIN.
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<CourseShortResponse> update(@PathVariable UUID id,
@@ -129,9 +113,7 @@ public class CourseController {
         return ResponseEntity.ok(CourseShortResponse.from(updated));
     }
 
-    /**
-     * Удаление курса. Только владелец-преподаватель или ADMIN.
-     */
+    // Удаление курса. Только владелец-преподаватель или ADMIN.
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> delete(@PathVariable UUID id) {
@@ -140,9 +122,7 @@ public class CourseController {
         return ResponseEntity.ok(new DefaultSuccessResponse("Курс удалён"));
     }
 
-    /**
-     * Добавить тег к курсу.
-     */
+    // Добавить тег к курсу.
     @PostMapping("/{id}/tags")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<CourseShortResponse> addTag(@PathVariable UUID id,
@@ -152,9 +132,7 @@ public class CourseController {
         return ResponseEntity.ok(CourseShortResponse.from(updated));
     }
 
-    /**
-     * Удалить тег из курса.
-     */
+    // Удалить тег из курса.
     @DeleteMapping("/{id}/tags")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<CourseShortResponse> removeTag(@PathVariable UUID id,
@@ -164,11 +142,7 @@ public class CourseController {
         return ResponseEntity.ok(CourseShortResponse.from(updated));
     }
 
-    // ======================== helpers ========================
 
-    /**
-     * Проверка: текущий пользователь — владелец курса (преподаватель) или ADMIN.
-     */
     private void ensureOwnerOrAdmin(UUID courseId) {
         User current = userService.getCurrentUserById();
         if (current.getUserRole() == UserRole.ADMIN) {

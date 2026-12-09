@@ -113,8 +113,6 @@ public class DataInitializer implements CommandLineRunner {
                 course.getId(), teacher.getEmail(), student1.getEmail(), student2.getEmail());
     }
 
-    // ======================== idempotent helpers ========================
-
     private User ensureUser(String email, String rawPassword, String name, UserRole role) {
         return userRepository.findByEmail(email)
                 .orElseGet(() -> {

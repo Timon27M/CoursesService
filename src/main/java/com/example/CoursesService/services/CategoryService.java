@@ -55,7 +55,7 @@ public class CategoryService {
     @Transactional
     public void deleteCategory(UUID id) {
         Category category = getById(id);
-        // Защита: не удаляем категорию, если в ней есть курсы (иначе FK-ошибка или потеря данных)
+
         if (!category.getCourses().isEmpty()) {
             throw new InvalidOperationException(
                     "Нельзя удалить категорию '" + category.getName() + "': в ней есть курсы ("

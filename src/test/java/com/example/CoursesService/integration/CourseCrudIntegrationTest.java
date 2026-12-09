@@ -1,5 +1,6 @@
-package com.example.CoursesService;
+package com.example.CoursesService.integration;
 
+import com.example.CoursesService.AbstractIntegrationTest;
 import com.example.CoursesService.entities.Course;
 import com.example.CoursesService.entities.Module;
 import com.example.CoursesService.entities.User;
@@ -43,7 +44,7 @@ class CourseCrudIntegrationTest extends AbstractIntegrationTest {
         lessonService.addLessonToModule(module.getId(), "Lesson 2", "content", null);
 
         entityManager.flush();
-        entityManager.clear();   // чтобы JOIN FETCH реально сработал
+        entityManager.clear();
 
         Course loaded = courseService.getByIdWithStructure(course.getId());
         assertThat(loaded.getModules()).hasSize(1);

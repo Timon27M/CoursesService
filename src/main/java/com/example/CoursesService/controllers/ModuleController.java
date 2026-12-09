@@ -31,9 +31,7 @@ public class ModuleController {
     private final CourseService courseService;
     private final UserService userService;
 
-    /**
-     * Список модулей курса (по возрастанию orderIndex).
-     */
+    // Список модулей курса (по возрастанию orderIndex).
     @GetMapping
     @Transactional(readOnly = true)
     public ResponseEntity<List<ModuleResponse>> getModules(@PathVariable UUID courseId) {
@@ -43,9 +41,7 @@ public class ModuleController {
         return ResponseEntity.ok(response);
     }
 
-    /**
-     * Добавление модуля в курс. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Добавление модуля в курс. Только владелец-преподаватель курса или ADMIN.
     @PostMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<ModuleResponse> addModule(@PathVariable UUID courseId,
@@ -57,9 +53,7 @@ public class ModuleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ModuleResponse.from(module));
     }
 
-    /**
-     * Модуль по id.
-     */
+    // Модуль по id.
     @GetMapping("/{moduleId}")
     @Transactional(readOnly = true)
     public ResponseEntity<ModuleResponse> getModule(@PathVariable UUID courseId,
@@ -69,9 +63,7 @@ public class ModuleController {
         return ResponseEntity.ok(ModuleResponse.from(module));
     }
 
-    /**
-     * Обновление модуля. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Обновление модуля. Только владелец-преподаватель курса или ADMIN.
     @PutMapping("/{moduleId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<ModuleResponse> updateModule(@PathVariable UUID courseId,
@@ -87,9 +79,7 @@ public class ModuleController {
         return ResponseEntity.ok(ModuleResponse.from(updated));
     }
 
-    /**
-     * Удаление модуля. Только владелец-преподаватель курса или ADMIN.
-     */
+    // Удаление модуля. Только владелец-преподаватель курса или ADMIN.
     @DeleteMapping("/{moduleId}")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN')")
     public ResponseEntity<DefaultSuccessResponse> deleteModule(@PathVariable UUID courseId,
@@ -102,8 +92,6 @@ public class ModuleController {
         moduleService.deleteModule(moduleId);
         return ResponseEntity.ok(new DefaultSuccessResponse("Модуль удалён"));
     }
-
-    // ======================== helpers ========================
 
     private void ensureCourseOwnerOrAdmin(UUID courseId) {
         User current = userService.getCurrentUserById();
