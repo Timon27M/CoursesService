@@ -2,10 +2,12 @@ package com.example.CoursesService.integration;
 
 import com.example.CoursesService.AbstractIntegrationTest;
 import com.example.CoursesService.entities.Course;
+import com.example.CoursesService.entities.Lesson;
 import com.example.CoursesService.entities.Module;
 import com.example.CoursesService.entities.User;
 import com.example.CoursesService.exceptions.CourseHasEnrollmentsException;
 import com.example.CoursesService.exceptions.CourseNotFoundException;
+import com.example.CoursesService.repositoreis.CourseRepository;
 import com.example.CoursesService.repositoreis.LessonRepository;
 import com.example.CoursesService.repositoreis.ModuleRepository;
 import com.example.CoursesService.services.CourseService;
@@ -32,6 +34,7 @@ class CourseCrudIntegrationTest extends AbstractIntegrationTest {
     @Autowired private EnrollmentService enrollmentService;
     @Autowired private ModuleRepository moduleRepository;
     @Autowired private LessonRepository lessonRepository;
+    @Autowired private CourseRepository courseRepository;
     @Autowired private EntityManager entityManager;
 
     @Test
@@ -84,14 +87,18 @@ class CourseCrudIntegrationTest extends AbstractIntegrationTest {
         User teacher = factory.createTeacher();
         Course course = factory.createCourse(teacher);
         Module module = moduleService.addModuleToCourse(course.getId(), "M1", null, 1);
-        lessonService.addLessonToModule(module.getId(), "L1", "c", null);
+        Lesson lesson = lessonService.addLessonToModule(module.getId(), "L1", "c", null);
 
+        UUID courseId = course.getId();
         UUID moduleId = module.getId();
-        courseService.deleteCourse(course.getId());
+        UUID lessonId = lesson.getId();
 
-        assertThat(courseService.getAll()).isEmpty();
+        courseService.deleteCourse(courseId);
+
+        // Проверяем, что удалён именно наш курс/модуль/урок
+        assertThat(courseRepository.findById(courseId)).isEmpty();
         assertThat(moduleRepository.findById(moduleId)).isEmpty();
-        assertThat(lessonRepository.findAll()).isEmpty();
+        assertThat(lessonRepository.findById(lessonId)).isEmpty();
     }
 
     @Test
