@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
@@ -23,7 +22,6 @@ import java.util.UUID;
 
 @Slf4j
 @Configuration
-@Profile("dev")
 @RequiredArgsConstructor
 @EnableConfigurationProperties(InitDataProperties.class)
 public class DataInitializer implements CommandLineRunner {
