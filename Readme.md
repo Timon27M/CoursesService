@@ -1050,3 +1050,10 @@ LazyLoadingDemoTest намеренно не помечен @Transactional на �
 он управляет границами транзакций вручную через TransactionTemplate, 
 чтобы показать разницу между «внутри» и «вне» сессии.
 ```
+
+## 8. CI/CD
+
+При создании Pull Request в GitHub запускаются тесты автоматически 
+
+
+![img.png](img.png)
