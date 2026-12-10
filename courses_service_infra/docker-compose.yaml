@@ -2,6 +2,8 @@ services:
   postgres:
     image: postgres:16-alpine
     container_name: courses-service-postgres
+    env_file:
+      - ../.env
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -13,11 +15,33 @@ services:
     networks:
       - courses-service-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: courses-service-app
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_PROFILES_ACTIVE: dev
+      APP_INIT_DATA_ENABLED: "true"
+    ports:
+      - "8095:8095"
+    networks:
+      - courses-service-network
 
 volumes:
   postgres_data:

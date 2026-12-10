@@ -1054,6 +1054,19 @@ LazyLoadingDemoTest намеренно не помечен @Transactional на �
 ## 8. CI/CD
 
 При создании Pull Request в GitHub запускаются тесты автоматически 
+![img_1.png](img_1.png)
 
+![img_2.png](img_2.png)
 
 ![img.png](img.png)
+
+## 9. DOCKER
+
+В проекте описан courses_service_infra/docker-compose.yaml 
+внутри docker сборка postgres и самого приложения (с учетом Dockerfile).
+
+Для запуска docker контейнеров создан специальный плагин который прокидывает .env внутрь контейнера
+
+- Для старта postgres: ./mvnw exec:exec@docker-postgres
+- Для старта app: ./mvnw exec:exec@docker-app
+- Все вместе: ./mvnw exec:exec@docker-up
